@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carta para mi amor ♡</title>
+  <!--
+  ✨ Instrucciones rápidas (puedes borrar estos comentarios):
+  1) Guarda este archivo como "carta-tilinwino.html" y ábrelo con doble clic.
+  2) Para que la música suene al abrir la carta, coloca un archivo MP3 llamado
+     "salvia.mp3" en la MISMA carpeta que este archivo.
+     (Ej.: descarga la canción y renómbrala a salvia.mp3).
+  3) Para personalizar el texto de la carta, busca el bloque con id="texto-carta"
+     y edítalo directamente en el HTML o usa el modo editable dentro de la página.
+  4) Si quieres añadir fotos, busca el bloque <div class="galeria"> y reemplaza
+     las imágenes de ejemplo por las tuyas (archivos en la misma carpeta).
+  5) Todo se hizo en colores pastel. Puedes ajustar los colores en la sección :root.
+  -->
+  <style>
+    :root{
+      --pastel-1:#fde2e4; /* rosa muy suave */
+      --pastel-2:#bee1e6; /* celeste pastel */
+      --pastel-3:#fff1e6; /* durazno muy claro */
+      --pastel-4:#e2ece9; /* verde agua muy claro */
+      --pastel-5:#fad2e1; /* rosa pastel */
+      --rosa-corazon:#f6a9c6; /* corazones */
+      --texto:#544e61;
+      --acento:#e295b8;
+      --sombra: 0 10px 30px rgba(0,0,0,.08);
+    }
+
+    html,body{
+      margin:0; padding:0; height:100%;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--texto);
+      background: linear-gradient(135deg, var(--pastel-1), var(--pastel-2), var(--pastel-3));
+      background-attachment: fixed;
+      overflow-x:hidden;
+    }
+
+    .contenedor{
+      min-height:100dvh;
+      display:flex; align-items:center; justify-content:center;
+      padding: 40px 16px;
+    }
+
+    .card{
+      width:min(720px, 92vw);
+      background: rgba(255,255,255,.7);
+      backdrop-filter: blur(6px);
+      border-radius: 24px;
+      box-shadow: var(--sombra);
+      padding: 28px 22px 36px;
+      text-align:center;
+    }
+
+    h1{
+      margin: 6px 0 18px; font-weight:800; letter-spacing:.3px;
+    }
+
+    .sub{
+      opacity:.8; margin-top:-4px; font-size:14px;
+    }
+
+    /* --- Sobre (envelope) --- */
+    .sobre-wrap{ position:relative; display:flex; justify-content:center; margin: 30px 0 12px; }
+
+    .sobre{
+      position:relative; width: 320px; height: 210px; cursor:pointer;
+      filter: drop-shadow(0 6px 18px rgba(0,0,0,.15));
+      transition: transform .5s ease;
+    }
+    .sobre:hover{ transform: translateY(-2px) scale(1.01); }
+
+    /* base del sobre */
+    .sobre .base{
+      position:absolute; inset:0; background: linear-gradient(180deg, var(--pastel-5), #f8c7d8);
+      border-radius: 12px;
+    }
+
+    /* tapa triangular */
+    .sobre .tapa{
+      position:absolute; left:0; right:0; top:0; height: 55%;
+      background: linear-gradient(180deg, #f8c7d8, var(--pastel-5));
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform .8s ease;
+      border-top-left-radius:12px; border-top-right-radius:12px;
+    }
+
+    /* solapa inferior (efecto de borde) */
+    .sobre .solapa{
+      position:absolute; left:0; right:0; bottom:0; height: 48%;
+      background: linear-gradient(180deg, #f9d4e2, #f4bcd0);
+      clip-path: polygon(0 100%, 100% 100%, 50% 0);
+      border-bottom-left-radius:12px; border-bottom-right-radius:12px;
+    }
+
+    /* carta visible asomándose */
+    .papel{
+      position:absolute; left: 14px; right: 14px; top: 40px; height: 140px;
+      background: #fff; border-radius: 10px; box-shadow: 0 6px 14px rgba(0,0,0,.08);
+      transition: transform 1s ease, opacity .6s ease;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:700; color:#b98ba5; font-size: 18px;
+    }
+
+    /* estado abierto */
+    .abierto .tapa{ transform: rotateX(180deg); }
+    .abierto .papel{ transform: translateY(-120%); }
+
+    .pista{ font-size:13px; opacity:.75; margin-top: 10px; }
+
+    /* --- Carta desplegable --- */
+    .carta{
+      max-height: 0; overflow: hidden; transition:max-height 1s ease;
+      margin-top: 8px;
+    }
+    .carta.mostrar{ max-height: 1000px; }
+
+    .carta .contenido{
+      text-align:left; margin: 18px auto; width:min(640px, 90%);
+      background: linear-gradient(180deg, #ffffff, var(--pastel-4));
+      border: 1px solid rgba(0,0,0,.05);
+      border-radius: 18px; padding: 20px 18px; box-shadow: var(--sombra);
+    }
+
+    #texto-carta[contenteditable="true"]{
+      outline: none;
+      line-height:1.7; font-size: 16px;
+    }
+
+    .galeria{
+      display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:14px;
+    }
+    .galeria img{ width:100%; height:120px; object-fit:cover; border-radius:12px; box-shadow: 0 4px 10px rgba(0,0,0,.06); }
+
+    .acciones{ display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 6px; }
+    .btn{
+      appearance:none; border:none; cursor:pointer; font-weight:700; letter-spacing:.3px;
+      padding: 10px 16px; border-radius: 14px; box-shadow: var(--sombra);
+      background: var(--acento); color:#fff; transition: transform .06s ease, filter .2s ease;
+    }
+    .btn:active{ transform: translateY(1px) scale(.99); }
+
+    /* --- Mensaje final y corazones --- */
+    .final{
+      opacity:0; transform: translateY(10px);
+      transition: opacity .6s ease, transform .6s ease;
+      text-align:center; margin-top: 8px;
+    }
+    .final.mostrar{ opacity:1; transform:none; }
+    .final h2{ font-size:34px; margin: 8px 0 0; color:#d47aa3; }
+    .final p{ margin:6px 0 0; opacity:.8; }
+
+    .heart{
+      position: fixed; left: 50%; width: 18px; height: 18px; background: var(--rosa-corazon);
+      transform: rotate(45deg);
+      animation: flotar 6s linear forwards;
+      pointer-events:none; filter: drop-shadow(0 4px 8px rgba(0,0,0,.1));
+      z-index: 9999;
+    }
+    .heart:before, .heart:after{
+      content:""; position:absolute; width:18px; height:18px; background: var(--rosa-corazon);
+      border-radius:50%;
+    }
+    .heart:before{ left:-9px; top:0; }
+    .heart:after{ top:-9px; left:0; }
+
+    @keyframes flotar{
+      0%{ transform: translate(-50%, 0) rotate(45deg); opacity:1; }
+      100%{ transform: translate(-50%, -120vh) rotate(45deg); opacity:0; }
+    }
+
+    footer{ font-size:12px; opacity:.6; margin-top:16px; }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <div class="card">
+      <h1>Para ti, con amor ♡</h1>
+      <div class="sub">Toca el sobre para abrir la carta</div>
+
+      <!-- SOBRE -->
+      <div class="sobre-wrap">
+        <div id="sobre" class="sobre" aria-label="Abrir carta" role="button">
+          <div class="base"></div>
+          <div class="papel">haz clic para abrir ✨</div>
+          <div class="tapa"></div>
+          <div class="solapa"></div>
+        </div>
+      </div>
+      <div class="pista">(La música comenzará al abrir 💖)</div>
+
+      <!-- CARTA -->
+      <div id="carta" class="carta" aria-live="polite">
+        <div class="contenido">
+          <div class="acciones">
+            <button id="editar" class="btn" type="button">✍️ Editar texto</button>
+            <button id="guardar" class="btn" type="button" style="background:#a3c4f3">💾 Guardar</button>
+            <button id="final-btn" class="btn" type="button" style="background:#f3a3c4">💗 Ver mensaje final</button>
+          </div>
+
+          <!-- Texto editable de la carta -->
+          <div id="texto-carta" contenteditable="false">
+            <p>Mi amor,</p>
+            <p>
+              Este es un pedacito de mi corazón hecho página. Quise prepararte algo especial,
+              suave y bonito como nuestros momentos. Esta carta es tuya, y cada palabra la
+              escribo pensando en ti.
+            </p>
+            <p>
+              (Aquí podrás cambiar todo el texto y escribir tu mensaje real. Cuando termines,
+              presiona “Guardar” para bloquear la edición.)
+            </p>
+            <p>Con todo mi amor,</p>
+            <p>— Yo 💖</p>
+          </div>
+
+          <!-- Galería opcional de fotos -->
+          <div class="galeria">
+            <!-- Reemplaza por tus imágenes (ponlas en la misma carpeta) -->
+            <img src="https://picsum.photos/seed/amor1/400/300" alt="Foto 1" />
+            <img src="https://picsum.photos/seed/amor2/400/300" alt="Foto 2" />
+            <img src="https://picsum.photos/seed/amor3/400/300" alt="Foto 3" />
+          </div>
+        </div>
+
+        <!-- Mensaje final -->
+        <div id="final" class="final">
+          <h2>Te amo mi tilinwino</h2>
+          <p>💗💗💗</p>
+        </div>
+      </div>
+
+      <footer>Hecho con colores pastel y mucho amor</footer>
+    </div>
+  </div>
+
+  <!-- Música local: coloca un archivo llamado salvia.mp3 en la misma carpeta -->
+  <audio id="music" src="salvia.mp3" preload="auto"></audio>
+
+  <script>
+    // Utilidad: crear corazones flotantes
+    function lanzarCorazones(cantidad = 60){
+      for(let i=0;i<cantidad;i++){
+        setTimeout(()=>{
+          const h = document.createElement('div');
+          h.className = 'heart';
+          const x = Math.random() * 100; // %
+          const size = 14 + Math.random()*18; // 14-32px
+          const dur = 4 + Math.random()*4; // 4-8s
+          h.style.left = x + 'vw';
+          h.style.width = size + 'px';
+          h.style.height = size + 'px';
+          h.style.animationDuration = dur + 's';
+          document.body.appendChild(h);
+          setTimeout(()=> h.remove(), dur*1000);
+        }, i*80);
+      }
+    }
+
+    // Abrir sobre y mostrar carta
+    const sobre = document.getElementById('sobre');
+    const carta = document.getElementById('carta');
+    const finalDiv = document.getElementById('final');
+    const music = document.getElementById('music');
+
+    let abierto = false;
+
+    async function reproducirMusica(){
+      if(!music) return;
+      try {
+        await music.play();
+      } catch(e){
+        // Si el navegador bloquea el autoplay, mostramos controles
+        music.setAttribute('controls','controls');
+      }
+    }
+
+    sobre.addEventListener('click', async ()=>{
+      if (abierto) return;
+      abierto = true;
+      sobre.classList.add('abierto');
+      carta.classList.add('mostrar');
+      reproducirMusica();
+    });
+
+    // Botones de edición y final
+    const editarBtn = document.getElementById('editar');
+    const guardarBtn = document.getElementById('guardar');
+    const finalBtn = document.getElementById('final-btn');
+    const texto = document.getElementById('texto-carta');
+
+    editarBtn.addEventListener('click', ()=>{
+      texto.setAttribute('contenteditable','true');
+      texto.focus();
+    });
+
+    guardarBtn.addEventListener('click', ()=>{
+      texto.setAttribute('contenteditable','false');
+      // Efectito de confirmación
+      guardarBtn.textContent = '✅ Guardado';
+      setTimeout(()=> guardarBtn.textContent = '💾 Guardar', 1500);
+    });
+
+    finalBtn.addEventListener('click', ()=>{
+      finalDiv.classList.add('mostrar');
+      lanzarCorazones(80);
+      // subir un poco a la vista
+      finalDiv.scrollIntoView({behavior:'smooth', block:'center'});
+    });
+
+    // Accesos rápidos: Ctrl/Cmd+E para editar, Ctrl/Cmd+S para guardar
+    document.addEventListener('keydown', (e)=>{
+      const isMac = navigator.platform.toUpperCase().includes('MAC');
+      const mod = isMac ? e.metaKey : e.ctrlKey;
+      if(mod && e.key.toLowerCase() === 'e'){
+        e.preventDefault(); texto.setAttribute('contenteditable','true'); texto.focus();
+      }
+      if(mod && e.key.toLowerCase() === 's'){
+        e.preventDefault(); texto.setAttribute('contenteditable','false');
+        guardarBtn.textContent = '✅ Guardado';
+        setTimeout(()=> guardarBtn.textContent = '💾 Guardar', 1500);
+      }
+    });
+  </script>
+</body>
+</html>
